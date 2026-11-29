@@ -90,7 +90,10 @@ curl 'https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$everything?_count=100' \
 
 - Follow the Bundle `next` link until it is absent.
 - If `$everything` returns 422 with `not-found`, the source returned no Patient
-  resource. Use type-level search instead, for example `GET /fhir/ExplanationOfBenefit`.
+  resource. Use type-level search instead, for example
+  `GET /fhir/ExplanationOfBenefit?_sort=_lastUpdated&_count=100`. Sorting by
+  `_lastUpdated` with `_count` of at least 20 makes the `next` links use cursor
+  paging, which has no depth limit. Offset paging fails with 422 past 10,000 results.
 - Claims are `ExplanationOfBenefit`; plan details are `Coverage`.
 
 Docs: https://www.flexpa.com/docs/records
@@ -102,11 +105,14 @@ Docs: https://www.flexpa.com/docs/records
 user's plan at https://www.flexpa.com/spotlights/ccda-to-pdf before relying on it.
 
 ```bash
-curl 'https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$pdf' \
-  -H "Authorization: Bearer $ACCESS_TOKEN" --output health-export.pdf
+curl --fail-with-body 'https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$pdf' \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  --dump-header pdf-headers.txt --output health-export.pdf
 ```
 
-Check `X-PDF-Sources-Failed`. A value above zero means the PDF may be incomplete.
+`--fail-with-body` makes curl exit non-zero on an HTTP error, so an error body is
+never mistaken for the export. Then read `X-PDF-Sources-Failed` from
+`pdf-headers.txt`. A value above zero means the PDF may be incomplete.
 
 ## 6. Test without a real patient
 
