@@ -87,6 +87,10 @@ More on building with patient records and AI:
 - [FHIR claims API](https://www.flexpa.com/fhir-claims-api) and [Patient Access API](https://www.flexpa.com/patient-access-api)
 - [Health data API sandbox](https://www.flexpa.com/health-data-api-sandbox)
 
+## Agent skill
+
+[`skills/integrate-flexpa/SKILL.md`](skills/integrate-flexpa/SKILL.md) is an [Agent Skill](https://agentskills.io) that teaches coding agents (Claude Code, Codex and others) how to build a Flexpa integration: checking plan coverage in the Endpoint Directory, the Consent PKCE flow, reading records, Patient $pdf and test mode. Copy the folder into your agent's skills directory, or point your agent at this repository.
+
 ## Testing
 
 To test the quickstart app: 
