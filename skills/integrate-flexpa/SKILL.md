@@ -21,10 +21,9 @@ docs win.
   `pk_test_...` and tell the user where to get the real value.
 - Keep the PKCE `code_verifier` and every access token away from client-side
   JavaScript: no `localStorage`, `sessionStorage`, readable cookies, URLs or log lines.
-  Store access tokens server-side in production. This repository's demo keeps both in
-  `httpOnly` cookies, and its session cookie is signed, not encrypted, so the token is
-  readable by anyone holding the cookie. Encrypt it or move it server-side before
-  shipping.
+  In production, store access tokens server-side only. This repository's demo keeps
+  both in `httpOnly` cookies, and its session cookie is signed, not encrypted, so the
+  token is readable by anyone holding the cookie. Move it server-side before shipping.
 - Records are PHI. Do not print record contents to logs or send them to third-party
   services the user has not chosen.
 - Start in test mode. Live mode needs live keys and real patients.
@@ -107,7 +106,8 @@ Docs: https://www.flexpa.com/docs/records
 ## 5. Export a PDF (add-on)
 
 `Patient $pdf` renders the patient's records, including C-CDA documents, as one PDF
-(or a ZIP with one PDF per source via `_format=zip`). It is a paid add-on; check the
+(or, with `_format=zip`, a ZIP with one PDF per source, and one PDF per facility for
+TEFCA). It is a paid add-on; check the
 user's plan at https://www.flexpa.com/spotlights/ccda-to-pdf before relying on it.
 
 ```bash
@@ -134,5 +134,7 @@ Docs: https://www.flexpa.com/docs/test-mode
 ## Agents reading a patient's records
 
 To let an agent query one patient's records directly, use the MCP server at
-`https://api.flexpa.com/mcp/consent` with a patient access token. It accepts only
-patient access tokens. Docs: https://www.flexpa.com/docs/guides/agents
+`https://api.flexpa.com/mcp/consent`. It accepts a patient access token from your app's
+Consent flow, or a personal access token issued to the patient's own agent through its
+OAuth sign-in. Application access tokens are rejected.
+Docs: https://www.flexpa.com/docs/guides/agents and https://www.flexpa.com/docs/records
