@@ -19,8 +19,12 @@ docs win.
 
 - Never invent API keys, client IDs, patient IDs or tokens. Use placeholders such as
   `pk_test_...` and tell the user where to get the real value.
-- Keep the PKCE `code_verifier` and every access token on the server. Never put a
-  token in browser storage, a URL or a log line.
+- Keep the PKCE `code_verifier` and every access token away from client-side
+  JavaScript: no `localStorage`, `sessionStorage`, readable cookies, URLs or log lines.
+  Store access tokens server-side in production. This repository's demo keeps both in
+  `httpOnly` cookies, and its session cookie is signed, not encrypted, so the token is
+  readable by anyone holding the cookie. Encrypt it or move it server-side before
+  shipping.
 - Records are PHI. Do not print record contents to logs or send them to third-party
   services the user has not chosen.
 - Start in test mode. Live mode needs live keys and real patients.
@@ -73,7 +77,8 @@ curl -X POST https://api.flexpa.com/oauth/token \
 
 In Node, `@flexpa/node-sdk` wraps this: `FlexpaClient.generateCodeVerifier()`,
 `generateCodeChallenge()`, `buildAuthorizationUrl()` and `fromAuthorizationCode()`.
-The working reference is this repository (`src/app/callback/route.ts`).
+The working reference is this repository (`src/app/callback/route.ts`), a local
+demo; see the token storage rule above before reusing its session handling.
 
 Patient access tokens expire 24 hours after issuance.
 Docs: https://www.flexpa.com/docs/guides/quickstart and https://www.flexpa.com/docs/consent
@@ -91,9 +96,10 @@ curl 'https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$everything?_count=100' \
 - Follow the Bundle `next` link until it is absent.
 - If `$everything` returns 422 with `not-found`, the source returned no Patient
   resource. Use type-level search instead, for example
-  `GET /fhir/ExplanationOfBenefit?_sort=_lastUpdated&_count=100`. Sorting by
-  `_lastUpdated` with `_count` of at least 20 makes the `next` links use cursor
-  paging, which has no depth limit. Offset paging fails with 422 past 10,000 results.
+  `GET /fhir/ExplanationOfBenefit?_sort=_lastUpdated&_count=100`. For cursor paging,
+  the first request must sort by `_lastUpdated` ascending with no other sort, set no
+  `_offset`, and use a `_count` of at least 20. The `next` links then have no depth
+  limit. Offset paging fails with 422 past 10,000 results.
 - Claims are `ExplanationOfBenefit`; plan details are `Coverage`.
 
 Docs: https://www.flexpa.com/docs/records
