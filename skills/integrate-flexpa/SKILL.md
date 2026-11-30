@@ -92,7 +92,11 @@ curl 'https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$everything?_count=100' \
   -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
-- Follow the Bundle `next` link until it is absent.
+- Follow the Bundle `next` link until it is absent. A page can be empty and still have
+  a `next` link. Deduplicate referenced resources (Practitioner, Organization,
+  Location) on type and ID, since they can repeat across pages.
+- Check every page for entries with `search.mode` of `outcome`. One means a linked
+  record could not be read, so retry that page or report the record as incomplete.
 - If `$everything` returns 422 with `not-found`, the source returned no Patient
   resource. Use type-level search instead, for example
   `GET /fhir/ExplanationOfBenefit?_sort=_lastUpdated&_count=100`. For cursor paging,
