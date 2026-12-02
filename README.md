@@ -2,7 +2,7 @@
 
 This repository is a companion to Flexpa's [Quickstart guide](https://www.flexpa.com/docs/guides/quickstart) which provides a detailed explanation of how this code example works.
 
-This quickstart showcases how to obtain a patient's claims history from a health plan using Flexpa's consent flow and coverage network.
+This quickstart shows how to get a patient's health records with their consent: clinical records (lab results, medications, conditions, clinical notes) and claims from health plans, provider EHRs, and the TEFCA nationwide network. It then puts those records in front of an AI agent.
 
 ![Flexpa quickstart app](/public/quickstart.png)
 
@@ -51,7 +51,7 @@ The application will be available at [http://localhost:3000](http://localhost:30
 
 ## Health Records Agent (Optional)
 
-The quickstart includes an AI-powered chat assistant at `/chat` that can answer questions about a patient's claims, demographics, and insurance coverage.
+The quickstart includes an AI-powered chat assistant at `/chat` that can answer questions about a patient's lab results, medications, conditions, clinical notes, claims, demographics, and insurance coverage. Each tool runs a [ViewDefinition](https://www.flexpa.com/docs/guides/parsing-fhir) through Flexpa's `ViewDefinition/$run` endpoint, so the model gets flat rows instead of raw FHIR. The definitions live in `src/lib/viewDefinitions/`.
 
 To enable it, add an API key to your `.env` file for at least one provider:
 
@@ -69,7 +69,7 @@ This is a minimal implementation to demonstrate the concept — in production, y
 
 ## Health records for your own AI agent
 
-The chat route above is one way to put claims in front of a model. Flexpa also runs a hosted MCP server, so an agent like Claude Code can query a patient's records directly after they authorize through Flexpa Consent:
+The chat route above is one way to put health records in front of a model. Flexpa also runs a hosted MCP server, so an agent like Claude Code can query a patient's records directly after they authorize through Flexpa Consent:
 
 ```bash
 claude mcp add flexpa \
@@ -92,9 +92,10 @@ More on building with patient records and AI:
 To test the quickstart app: 
 
 1. Open [http://localhost:3000](http://localhost:3000) in your browser
-2. Click the "Connect your health plan with Flexpa Link" to open the Flexpa Link modal
-3. Select any health plan payer from the list
-4. When directed to the provider's site, authenticate using a [test mode login](https://www.flexpa.com/docs/getting-started/test-mode#test-mode-logins)
-5. When Flexpa Link indicates success, click "Continue"
+2. Choose how the patient connects:
+   - **Launch Search** to pick a health plan, provider, or facility. For clinical records, try an EHR sandbox (Epic, Cerner, Athena) or YourChart.
+   - **Verify Identity** to verify with CLEAR and search the TEFCA network.
+3. Sign in with a [test mode login](https://www.flexpa.com/docs/test-mode)
+4. After authorizing, you're redirected back to `/callback`
 
-Upon successful authentication, the application will automatically exchange the public token for an access token and perform a FHIR request to demonstrate the connection.
+The app exchanges the authorization code for a patient access token, then opens the dashboard where you can run FHIR requests and chat with the health records agent.
