@@ -84,8 +84,9 @@ export function ConsentCard({
             <CardTitle>Consent</CardTitle>
             <p className="text-sm text-muted-foreground mt-1">
               A consent represents a single authorization session via Flexpa
-              Link. Each consent can include one or more patient authorizations
-              to health plan endpoints.
+              Consent. Each consent can include one or more patient
+              authorizations to health plans, provider EHRs, or the TEFCA
+              network.
             </p>
           </div>
           <Badge variant="outline">Active</Badge>
