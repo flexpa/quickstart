@@ -91,12 +91,14 @@ Docs: https://www.flexpa.com/docs/guides/quickstart and https://www.flexpa.com/d
 
 ## 4. Read records
 
-Send `Authorization: Bearer <patient access token>`. The `$PATIENT_ID` wildcard
-resolves to the token's patient.
+Read records from server code, not shell commands: a token in a command line is
+visible to other users of the machine, and a printed response puts patient records in
+the agent's transcript. Send `Authorization: Bearer <patient access token>` and keep the
+response in memory or your datastore without printing it. The `$PATIENT_ID` wildcard
+resolves to the token's patient:
 
-```bash
-curl 'https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$everything?_count=100' \
-  -H "Authorization: Bearer $ACCESS_TOKEN"
+```txt
+GET https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$everything?_count=100
 ```
 
 - Follow the Bundle `next` link until it is absent. A page can be empty and still have
@@ -121,19 +123,17 @@ Docs: https://www.flexpa.com/docs/records
 TEFCA). It is a paid add-on; check the
 user's plan at https://www.flexpa.com/spotlights/ccda-to-pdf before relying on it.
 
-```bash
-(umask 077 && rm -f health-export.pdf pdf-headers.txt && \
-  curl --fail-with-body 'https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$pdf' \
-    -H "Authorization: Bearer $ACCESS_TOKEN" \
-    --dump-header pdf-headers.txt --output health-export.pdf)
+From server code, with the same bearer token:
+
+```txt
+GET https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$pdf
 ```
 
-`umask 077` and removing any old copy first make the files readable by you only, since
-a live export holds real patient records.
-
-`--fail-with-body` makes curl exit non-zero on an HTTP error, so an error body is
-never mistaken for the export. Then read `X-PDF-Sources-Failed` from
-`pdf-headers.txt`. A value above zero means the PDF may be incomplete.
+Treat any non-2xx status as a failure, so an error body is never mistaken for the
+export. Then read the `X-PDF-Sources-Failed` response header; a value above zero means
+the PDF may be incomplete. The PDF holds patient records: hand it to the user or store
+it where only your app can read it, never inside the repository or in a world-readable
+file.
 
 ## 6. Test without a real patient
 
