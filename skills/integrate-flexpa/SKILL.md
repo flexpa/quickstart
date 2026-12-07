@@ -13,7 +13,8 @@ result for a patient access token, and you read records with that token.
 Source of truth: the docs at https://www.flexpa.com/docs. Every page has a markdown
 twin (append `.md`, for example https://www.flexpa.com/docs/guides/quickstart.md).
 Read the relevant page before writing code. If the docs and this skill disagree, the
-docs win.
+docs win, except for the ground rules below: keep them even where a docs example
+does otherwise (for example, a client-side storage example for the `code_verifier`).
 
 ## Ground rules
 
@@ -66,12 +67,18 @@ https://api.flexpa.com/oauth/authorize
   &response_type=code
 ```
 
-Flexpa redirects back with `code`. Exchange it on the server:
+Flexpa redirects back with `code`. Exchange it in server code, and store the response
+without printing it (the access token must not reach logs or an agent transcript). The
+request is a `POST` to `https://api.flexpa.com/oauth/token` with a JSON body:
 
-```bash
-curl -X POST https://api.flexpa.com/oauth/token \
-  -H "Content-Type: application/json" \
-  -d '{"grant_type":"authorization_code","code":"<code>","code_verifier":"<code_verifier>","redirect_uri":"http://localhost:3000/callback","client_id":"<publishable_key>"}'
+```json
+{
+  "grant_type": "authorization_code",
+  "code": "<code>",
+  "code_verifier": "<code_verifier>",
+  "redirect_uri": "http://localhost:3000/callback",
+  "client_id": "<publishable_key>"
+}
 ```
 
 In Node, `@flexpa/node-sdk` wraps this: `FlexpaClient.generateCodeVerifier()`,
@@ -115,10 +122,14 @@ TEFCA). It is a paid add-on; check the
 user's plan at https://www.flexpa.com/spotlights/ccda-to-pdf before relying on it.
 
 ```bash
-curl --fail-with-body 'https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$pdf' \
-  -H "Authorization: Bearer $ACCESS_TOKEN" \
-  --dump-header pdf-headers.txt --output health-export.pdf
+(umask 077 && rm -f health-export.pdf pdf-headers.txt && \
+  curl --fail-with-body 'https://api.flexpa.com/fhir/Patient/$PATIENT_ID/$pdf' \
+    -H "Authorization: Bearer $ACCESS_TOKEN" \
+    --dump-header pdf-headers.txt --output health-export.pdf)
 ```
+
+`umask 077` and removing any old copy first make the files readable by you only, since
+a live export holds real patient records.
 
 `--fail-with-body` makes curl exit non-zero on an HTTP error, so an error body is
 never mistaken for the export. Then read `X-PDF-Sources-Failed` from
