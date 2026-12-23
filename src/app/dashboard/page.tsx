@@ -73,9 +73,9 @@ export default async function Dashboard() {
                     uses FHIR (Fast Healthcare Interoperability Resources), a
                     standard for exchanging healthcare information
                     electronically. The API synchronizes and normalizes data
-                    from health plans, providing reliable access to patient
-                    claims, demographics, and clinical data in the FHIR R4
-                    format.
+                    from health plans, provider EHRs, and the TEFCA network,
+                    providing reliable access to patient clinical records,
+                    claims, and demographics in the FHIR R4 format.
                   </p>
                 </div>
               </div>
@@ -174,11 +174,12 @@ export default async function Dashboard() {
                       >
                         Medplum
                       </Link>
-                      . While Flexpa helps you retrieve claims, coverage, and
-                      clinical records from health plans, Medplum provides a
-                      fully-managed FHIR server with built-in data modeling,
-                      search capabilities, and healthcare-specific features that
-                      make it ideal for storing and working with claims data.
+                      . While Flexpa helps you retrieve clinical records,
+                      claims, and coverage from health plans, provider EHRs, and
+                      TEFCA, Medplum provides a fully-managed FHIR server with
+                      built-in data modeling, search capabilities, and
+                      healthcare-specific features that make it ideal for
+                      storing and working with health records.
                     </p>
                   </div>
                 </div>
@@ -225,8 +226,9 @@ export default async function Dashboard() {
                       Vercel AI SDK
                     </Link>
                     , powered by Anthropic&apos;s Claude Sonnet by default. The
-                    agent example uses three tools to answer questions about a
-                    patient&apos;s claims, coverage, and demographic data. The
+                    agent example uses seven tools to answer questions about a
+                    patient&apos;s lab results, medications, conditions,
+                    clinical notes, claims, coverage, and demographics. The
                     model provider is{' '}
                     <Link
                       href="https://sdk.vercel.ai/docs/foundations/providers-and-models"
@@ -261,6 +263,22 @@ export default async function Dashboard() {
                         <code className="text-xs">search_coverage</code> —
                         Insurance coverage and plan details
                       </li>
+                      <li>
+                        <code className="text-xs">search_labs</code> — Lab
+                        results with values, reference ranges, and flags
+                      </li>
+                      <li>
+                        <code className="text-xs">search_medications</code> —
+                        Prescriptions, status, and dosage
+                      </li>
+                      <li>
+                        <code className="text-xs">search_conditions</code> —
+                        Diagnoses and problem list
+                      </li>
+                      <li>
+                        <code className="text-xs">search_clinical_notes</code> —
+                        Visit notes and other clinical documents
+                      </li>
                     </ul>
                   </div>
                 </div>
@@ -268,7 +286,7 @@ export default async function Dashboard() {
                 <p className="text-xs text-muted-foreground">
                   We recommend using the agent with{' '}
                   <Link
-                    href="https://www.flexpa.com/docs/getting-started/test-mode#test-mode-logins"
+                    href="https://www.flexpa.com/docs/test-mode"
                     className="underline"
                   >
                     test credentials
